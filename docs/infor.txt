@@ -1,0 +1,65 @@
+THÔNG TIN CHI TIẾT DỰ ÁN FLIGHT MANAGEMENT SYSTEM
+
+1. Công nghệ thực tế đang dùng (Tech Stack)
+- Python phiên bản: 3.12+
+- Giao diện (GUI): PyQt6
+- Theme/Styling: qt-material (Dark Teal theme)
+- Cơ sở dữ liệu: MySQL
+- Thư viện kết nối DB: mysql-connector-python
+- Các thư viện bổ trợ quan trọng:
+  + bcrypt: Mã hóa mật khẩu bảo mật cao.
+  + fpdf2: Xuất vé máy bay (Boarding Pass) PDF chất lượng cao.
+  + pandas & openpyxl: Xử lý dữ liệu và xuất báo cáo doanh thu Excel.
+  + datetime: Xử lý thời gian bay và lịch trình.
+
+2. Cấu trúc thư mục project thật
+ban_ve_may_bay_python/
+├── main.py                 # Điểm khởi chạy ứng dụng (AppManager)
+├── core/                   # Cấu hình và quản lý DB
+│   ├── config.py           # Thông tin kết nối MySQL
+│   └── database_manager.py # Singleton Database Connection
+├── controllers/            # Xử lý logic điều khiển (Controller)
+│   ├── auth_controller.py
+│   ├── flight_controller.py
+│   ├── home_controller.py
+│   ├── booking_controller.py
+│   └── ... (các controller khác)
+├── views/                  # Giao diện người dùng (View)
+│   ├── home_view.py        # Trang chủ website-like
+│   ├── login_view.py       # Đăng nhập 2 tab
+│   ├── main_window.py      # Admin Dashboard (Sidebar)
+│   ├── components/         # Các widget dùng chung (Sơ đồ ghế, v.v.)
+│   └── ... (các view con)
+├── services/               # Các dịch vụ bổ sung
+│   └── report_service.py   # Xuất PDF và Excel
+├── exports/                # Thư mục lưu file PDF/Excel xuất ra
+├── requirements.txt        # Danh sách thư viện cần cài đặt
+└── README.md               # Hướng dẫn sử dụng
+
+3. Danh sách chức năng thực tế đã làm được
+✅ Trang chủ công khai: Tìm kiếm chuyến bay theo điểm đi/đến/ngày bay.
+✅ Tìm kiếm thời gian thực: Kết quả cập nhật ngay khi thay đổi bộ lọc.
+✅ Đăng nhập đa luồng: Phân quyền rõ ràng (Khách hàng / Nhân viên / Admin).
+✅ Đăng ký tài khoản: Khách hàng có thể tự tạo tài khoản bằng CCCD.
+✅ Đặt vé tương tác: Chọn ghế trực quan trên sơ đồ máy bay (Seat Map).
+✅ In vé PDF: Xuất Boarding Pass chuyên nghiệp hỗ trợ Tiếng Việt (Font Arial).
+✅ Quản lý Admin: CRUD Sân bay, Tuyến bay, Chuyến bay, Người dùng.
+✅ Báo cáo doanh thu: Tính toán và xuất file Excel cho Admin.
+✅ Quản lý vé cá nhân: Khách hàng xem lịch sử vé và in lại vé của mình.
+
+4. Các giao diện hiện có
+- HomeView: Landing page tìm kiếm chuyến bay.
+- LoginView: Form đăng nhập 2 Tab (Khách / Quản trị).
+- Admin MainWindow: Dashboard trung tâm với Sidebar điều hướng.
+- BookingView: Giao diện bán vé tại quầy cho nhân viên.
+- CheckoutDialog: Popup đặt vé nhanh cho khách hàng.
+- SeatMapDialog: Sơ đồ ghế máy bay tương tác.
+- CustomerTicketsDialog: Danh sách vé của riêng khách hàng.
+- Các View quản lý: Quản lý Chuyến bay, Tuyến bay, Sân bay, Người dùng, Cài đặt.
+
+5. Mức độ áp dụng OOP
+- Ứng dụng được viết 100% theo phong cách hướng đối tượng (OOP).
+- Kiến trúc MVC: Tách biệt hoàn toàn phần Giao diện (View) và Logic (Controller).
+- Tính kế thừa: Các màn hình đều kế thừa từ QWidget hoặc QMainWindow của PyQt6.
+- Design Pattern: Áp dụng Singleton cho DatabaseManager để tối ưu kết nối DB.
+- Tính đóng gói: Các logic in ấn, báo cáo được đóng gói riêng vào các Service module.

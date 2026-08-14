@@ -1,0 +1,126 @@
+-- 1. Tạo Database
+CREATE DATABASE IF NOT EXISTS FlightManagementSystem 
+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE FlightManagementSystem;
+
+-- 2. Bảng Sân bay (Airports)
+CREATE TABLE Airports (
+    AirportCode VARCHAR(10) PRIMARY KEY, -- Ví dụ: HAN, SGN
+    AirportName VARCHAR(100) NOT NULL,
+    City VARCHAR(50) NOT NULL
+) ENGINE=InnoDB;
+
+-- 3. Bảng Tuyến bay (Routes)
+CREATE TABLE Routes (
+    RouteID INT AUTO_INCREMENT PRIMARY KEY,
+    DepartureAirportCode VARCHAR(10),
+    ArrivalAirportCode VARCHAR(10),
+    FOREIGN KEY (DepartureAirportCode) REFERENCES Airports(AirportCode),
+    FOREIGN KEY (ArrivalAirportCode) REFERENCES Airports(AirportCode),
+    CONSTRAINT Unique_Route UNIQUE (DepartureAirportCode, ArrivalAirportCode)
+) ENGINE=InnoDB;
+
+-- 4. Bảng Chuyến bay (Flights)
+CREATE TABLE Flights (
+    FlightID INT AUTO_INCREMENT PRIMARY KEY,
+    RouteID INT,
+    DepartureTime DATETIME NOT NULL,
+    FlightTime INT NOT NULL, -- Thời gian bay (phút)
+    Price_Economy DECIMAL(15, 2) NOT NULL,
+    Price_Business DECIMAL(15, 2) NOT NULL,
+    TotalSeats_Economy INT NOT NULL,
+    TotalSeats_Business INT NOT NULL,
+    FOREIGN KEY (RouteID) REFERENCES Routes(RouteID)
+) ENGINE=InnoDB;
+
+-- 5. Bảng Sân bay trung chuyển (IntermediateAirports)
+-- Dùng cho trường hợp chuyến bay có điểm dừng
+CREATE TABLE IntermediateAirports (
+    FlightID INT,
+    AirportCode VARCHAR(10),
+    StopDuration INT NOT NULL, -- Thời gian dừng (phút)
+    Note TEXT,
+    PRIMARY KEY (FlightID, AirportCode),
+    FOREIGN KEY (FlightID) REFERENCES Flights(FlightID),
+    FOREIGN KEY (AirportCode) REFERENCES Airports(AirportCode)
+) ENGINE=InnoDB;
+
+-- 6. Bảng Khách hàng (Customers)
+CREATE TABLE Customers (
+    CustomerID INT AUTO_INCREMENT PRIMARY KEY,
+    FullName VARCHAR(100) NOT NULL,
+    IDCard VARCHAR(20) UNIQUE NOT NULL,
+    PhoneNumber VARCHAR(15),
+    Email VARCHAR(100)
+) ENGINE=InnoDB;
+
+-- 7. Bảng Vé & Đặt chỗ (Tickets)
+CREATE TABLE Tickets (
+    TicketID INT AUTO_INCREMENT PRIMARY KEY,
+    FlightID INT,
+    CustomerID INT,
+    TicketClass ENUM('Economy', 'Business') NOT NULL,
+    BookingDate DATETIME DEFAULT CURRENT_TIMESTAMP,
+    TotalPrice DECIMAL(15, 2) NOT NULL,
+    Status ENUM('Booked', 'Paid', 'Cancelled') DEFAULT 'Booked',
+    FOREIGN KEY (FlightID) REFERENCES Flights(FlightID),
+    FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID)
+) ENGINE=InnoDB;
+
+-- 8. Bảng Tham số quy định (Settings)
+-- Lưu trữ các quy định của đại lý để dễ dàng thay đổi mà không cần sửa code
+CREATE TABLE SystemSettings (
+    SettingKey VARCHAR(50) PRIMARY KEY,
+    SettingValue INT NOT NULL,
+    Description VARCHAR(255)
+) ENGINE=InnoDB;
+
+-- Chèn một số quy định mẫu
+INSERT INTO SystemSettings (SettingKey, SettingValue, Description) VALUES
+('MinFlightTime', 30, 'Thời gian bay tối thiểu (phút)'),
+('MaxIntermediateAirports', 2, 'Số sân bay trung chuyển tối đa'),
+('MinStopDuration', 10, 'Thời gian dừng tối thiểu (phút)'),
+('MaxStopDuration', 30, 'Thời gian dừng tối đa (phút)'),
+('LatestBookingTime', 12, 'Thời gian chậm nhất để đặt vé trước khi khởi hành (giờ)');
+
+-- Thêm bảng Users để quản lý nhân viên đại lý
+CREATE TABLE Users (
+    UserID INT AUTO_INCREMENT PRIMARY KEY,
+    Username VARCHAR(50) UNIQUE NOT NULL,
+    PasswordHash VARCHAR(255) NOT NULL, -- Lưu mật khẩu đã mã hóa (bcrypt)
+    FullName VARCHAR(100),
+    Role ENUM('Admin', 'Staff') DEFAULT 'Staff',
+    CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Cập nhật bảng Flights (Thêm số ghế còn lại để truy vấn nhanh)
+ALTER TABLE Flights 
+ADD COLUMN RemainingSeats_Economy INT NOT NULL,
+ADD COLUMN RemainingSeats_Business INT NOT NULL;
+
+-- Bảng lưu vết lịch sử (Logs) - Rất quan trọng cho Web App chuyên nghiệp
+CREATE TABLE ActivityLogs (
+    LogID INT AUTO_INCREMENT PRIMARY KEY,
+    UserID INT,
+    Action VARCHAR(255),
+    TargetTable VARCHAR(50),
+    TargetID INT,
+    Timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (UserID) REFERENCES Users(UserID)
+) ENGINE=InnoDB;
+
+-- Tạo chỉ mục tổ hợp cho việc tìm kiếm chuyến bay
+-- Giúp tìm nhanh các chuyến từ A đến B trong một ngày cụ thể
+CREATE INDEX idx_flight_search ON Flights (RouteID, DepartureTime);
+
+CREATE INDEX idx_departure_time ON Flights (DepartureTime);
+
+-- Thêm index cho nơi đi và nơi đến trong bảng Tuyến bay
+CREATE INDEX idx_route_departure ON Routes (DepartureAirportCode);
+CREATE INDEX idx_route_arrival ON Routes (ArrivalAirportCode);
+
+-- Tìm nhanh các vé theo trạng thái (Ví dụ: Lấy tất cả vé 'Booked' để xử lý)
+CREATE INDEX idx_ticket_status ON Tickets (Status);
+
+-- Tìm nhanh lịch sử đặt vé của một khách hàng
+CREATE INDEX idx_ticket_customer ON Tickets (CustomerID);

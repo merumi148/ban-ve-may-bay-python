@@ -1,0 +1,20 @@
+# 1. Nhóm Giao diện (UI/UX)
+PyQt6
+qt-material
+PyQt6-Charts
+matplotlib
+
+# 2. Nhóm Kết nối & Quản trị Dữ liệu (Database)
+mysql-connector-python
+SQLAlchemy
+python-dotenv
+
+# 3. Nhóm Nghiệp vụ (Logic & Report)
+pandas
+openpyxl
+fpdf2
+
+# 4. Nhóm Hạ tầng & Bảo mật
+loguru
+bcrypt
+pyinstaller

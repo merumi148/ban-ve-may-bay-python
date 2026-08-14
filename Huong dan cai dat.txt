@@ -1,0 +1,44 @@
+## Hướng dẫn cài đặt
+
+### Bước 1 — Chuẩn bị môi trường
+```bash
+# Tạo môi trường ảo
+python -m venv venv
+
+# Kích hoạt (Windows)
+.\venv\Scripts\activate  (PowerShell)
+
+# Cài đặt thư viện
+pip install -r requirements.txt
+```
+
+### Bước 2 — Cấu hình Database
+1. Cài đặt **XAMPP** hoặc **MySQL Server**.
+2. Tạo database từ schema trong `docs/database.txt`.
+3. Mở file **`.env`** ở thư mục gốc và điền thông tin kết nối:
+
+```dotenv
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=        # Để trống nếu dùng XAMPP mặc định
+DB_NAME=FlightManagementSystem
+DB_PORT=3306
+```
+
+### Bước 3 — Khởi tạo dữ liệu mẫu
+```bash
+# Tạo tài khoản Admin mặc định
+python scripts/seed_admin.py
+
+# Thêm dữ liệu chuyến bay mẫu
+python scripts/add_more_flights.py
+
+# Chạy migrations (nếu cần)
+python scripts/alter_customers.py
+python scripts/alter_db.py
+```
+
+### Bước 4 — Chạy ứng dụng
+```bash
+python main.py
+```
